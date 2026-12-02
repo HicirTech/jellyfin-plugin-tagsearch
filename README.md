@@ -32,6 +32,10 @@ your saved and recent searches in place of its random suggestions:
 - The star saves a search, so it stays when the recent list moves on.
 - Both lists are kept on the server per user, so every device shows the same ones.
 
+The official Android app hides the web client's display mode setting, so it cannot leave the new layout on
+its own. The plugin shows the setting again under Settings > Display, where the app can switch to the legacy
+layout and back.
+
 ## What it does not do
 
 - It does not add a page or a menu of its own; it uses the search box every client already has.

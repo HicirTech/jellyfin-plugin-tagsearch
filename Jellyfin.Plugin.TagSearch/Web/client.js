@@ -145,6 +145,22 @@
         });
     }
 
+    // The official Android app answers the web client's feature checks through window.NativeShell and
+    // does not list display mode, so the settings page leaves out the layout choice and the app is stuck
+    // on the modern layout. Saving that page applies the chosen layout anyway, so claiming the feature
+    // is all it takes to let the app switch. The shell appears after this script runs, hence the retry.
+    function enableLayoutSetting() {
+        const host = window.NativeShell && window.NativeShell.AppHost;
+        if (!host || host.tagSearchLayoutSetting) {
+            return;
+        }
+        const supports = host.supports.bind(host);
+        host.supports = function (command) {
+            return String(command).toLowerCase() === 'displaymode' || supports(command);
+        };
+        host.tagSearchLayoutSetting = true;
+    }
+
     // The suggestions block exists only while the search box is empty, and the panel lives inside
     // it, so the panel disappears with it and is added again when the box is cleared.
     function inject() {
@@ -189,10 +205,12 @@
             scheduled = true;
             window.setTimeout(function () {
                 scheduled = false;
+                enableLayoutSetting();
                 inject();
             }, 50);
         }
     }).observe(document.body, { childList: true, subtree: true });
+    enableLayoutSetting();
     inject();
 
     document.addEventListener('click', function (event) {
